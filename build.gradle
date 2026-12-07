@@ -1,3 +1,68 @@
 plugins {
-    id 'com.android.application' version '8.4.2' apply false
+    id 'com.android.application' version '8.4.2'
+}
+
+android {
+    namespace 'com.livecanvas.studio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.livecanvas.studio"
+        minSdk 24
+        targetSdk 34
+        versionCode 10
+        versionName "9.0"
+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('livecanvas.keystore')
+            storePassword 'livecanvas2026'
+            keyAlias 'livecanvas'
+            keyPassword 'livecanvas2026'
+        }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            if (file('src/main/java/com/livecanvas/studio/MainActivity.java').exists()) {
+                java.srcDirs = ['src/main/java']
+            } else {
+                java.srcDirs = ['.']
+                java.includes = ['MainActivity.java']
+            }
+            res.srcDirs = ['res']
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file('CMakeLists.txt')
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }
